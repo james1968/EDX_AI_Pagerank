@@ -11,6 +11,7 @@ def main():
     if len(sys.argv) != 2:
         sys.exit("Usage: python pagerank.py corpus")
     corpus = crawl(sys.argv[1])
+    print(transition_model(corpus, "3.html", DAMPING))
     ranks = sample_pagerank(corpus, DAMPING, SAMPLES)
     print(f"PageRank Results from Sampling (n = {SAMPLES})")
     for page in sorted(ranks):
@@ -57,10 +58,20 @@ def transition_model(corpus, page, damping_factor):
     linked to by `page`. With probability `1 - damping_factor`, choose
     a link at random chosen from all pages in the corpus.
     """
+    # Initialize the probability distribution
 
-    print("Just getting started with transition model")
-    
-    raise NotImplementedError
+    prob_dist = dict()
+    num_pages = len(corpus)
+
+    # Calculate the probability for each page
+    for p in corpus:
+        print(p)
+        if p in corpus[page]:
+            prob_dist[p] = (damping_factor / len(corpus[page])) + ((1 - damping_factor) / num_pages)
+        else:
+            prob_dist[p] = (1 - damping_factor) / num_pages
+
+    return prob_dist
 
 
 def sample_pagerank(corpus, damping_factor, n):
