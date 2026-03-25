@@ -11,7 +11,6 @@ def main():
     if len(sys.argv) != 2:
         sys.exit("Usage: python pagerank.py corpus")
     corpus = crawl(sys.argv[1])
-    print(transition_model(corpus, "3.html", DAMPING))
     ranks = sample_pagerank(corpus, DAMPING, SAMPLES)
     print(f"PageRank Results from Sampling (n = {SAMPLES})")
     for page in sorted(ranks):
@@ -65,7 +64,6 @@ def transition_model(corpus, page, damping_factor):
 
     # Calculate the probability for each page
     for p in corpus:
-        print(p)
         if p in corpus[page]:
             prob_dist[p] = (damping_factor / len(corpus[page])) + ((1 - damping_factor) / num_pages)
         else:
@@ -83,7 +81,30 @@ def sample_pagerank(corpus, damping_factor, n):
     their estimated PageRank value (a value between 0 and 1). All
     PageRank values should sum to 1.
     """
-    raise NotImplementedError
+    
+    # Initialize the PageRank values
+    pagerank = dict()
+    for page in corpus:
+        pagerank[page] = 0
+
+    # Start with a random page
+    current_page = random.choice(list(corpus.keys()))
+
+    # Sample pages according to the transition model
+    for _ in range(n):
+        pagerank[current_page] += 1
+        prob_dist = transition_model(corpus, current_page, damping_factor)
+        current_page = random.choices(
+            population=list(prob_dist.keys()),
+            weights=list(prob_dist.values()),
+            k=1
+        )[0]
+
+    # Normalize the PageRank values
+    for page in pagerank:
+        pagerank[page] /= n
+
+    return pagerank
 
 
 def iterate_pagerank(corpus, damping_factor):
@@ -95,8 +116,31 @@ def iterate_pagerank(corpus, damping_factor):
     their estimated PageRank value (a value between 0 and 1). All
     PageRank values should sum to 1.
     """
-    raise NotImplementedError
+    # Initialize the PageRank values
+    pagerank = dict()
+    num_pages = len(corpus)
+    for page in corpus:
+        pagerank[page] = 1 / num_pages
 
+    # Iteratively update PageRank values until convergence
+    while True:
+        new_pagerank = dict()
+        for page in corpus:
+            rank_sum = 0
+            for other_page in corpus:
+                if page in corpus[other_page]:
+                    rank_sum += pagerank[other_page] / len(corpus[other_page])
+                elif len(corpus[other_page]) == 0:
+                    rank_sum += pagerank[other_page] / num_pages
+            new_pagerank[page] = (1 - damping_factor) / num_pages + damping_factor * rank_sum
+
+        # Check for convergence
+        if all(abs(new_pagerank[page] - pagerank[page]) < 0.001 for page in corpus):
+            break
+
+        pagerank = new_pagerank
+
+    return pagerank
 
 if __name__ == "__main__":
     main()
